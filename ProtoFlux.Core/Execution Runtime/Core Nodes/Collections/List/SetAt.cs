@@ -61,7 +61,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes.Collections
 
             var index = Index.Evaluate(context);
 
-            if (index < 0 || index > collection.Count)
+            if (index < 0 || index >= collection.Count)
                 return OnFail.Target;
 
             collection[index] = Element.Evaluate(context);

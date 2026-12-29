@@ -46,11 +46,13 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
                             throw new ExecutionAbortedException(Runtime as IExecutionRuntime, this, LoopIteration.Target, false,
                                 $"Foreach Collection: {_collection}, Reverse: {_reverse}");
 
-                        if (_reverse)
-                            i = count - i - 1;
+                        int index = i;
 
-                        Index.Write(i, context);
-                        WriteElement(_collection[i], context);
+                        if (_reverse)
+                            index = count - i - 1;
+
+                        Index.Write(index, context);
+                        WriteElement(_collection[index], context);
 
                         LoopIteration.Execute(context);
                     }

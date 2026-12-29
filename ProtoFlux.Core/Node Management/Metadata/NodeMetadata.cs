@@ -38,7 +38,7 @@ namespace ProtoFlux.Core
         public bool HasDynamicInputs => DynamicInputs.Count > 0;
         public bool HasDynamicOutputs => DynamicOutputs.Count > 0;
         public bool HasDynamicImpulses => DynamicImpulses.Count > 0;
-        public bool HasDynamicActions => DynamicOperations.Count > 0;
+        public bool HasDynamicOperations => DynamicOperations.Count > 0;
         public bool HasDynamicGlobalRefs => DynamicGlobalRefs.Count > 0;
 
         public int FixedArgumentCount { get; private set; }

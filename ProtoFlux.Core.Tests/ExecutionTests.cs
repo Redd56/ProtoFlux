@@ -829,5 +829,43 @@ namespace ProtoFlux.Core.Tests
 
             runtime.EndStackFrame(context);
         }
+
+        // ImpulseMultiplexer would cause an error while building the node graph if it's used immediately before an async operation in an async flow.
+        // See https://github.com/Yellow-Dog-Man/Resonite-Issues/issues/2352
+        [TestMethod]
+        public async Task ImpulseDemultiplexerInAsyncFlow()
+        {
+            var group = new NodeGroup("Group");
+            var runtime = group.AddRuntime<ExecutionRuntime<ExecutionContext>>();
+
+            var asyncCall = runtime.AddNode<ExternalAsyncCall<ExecutionContext>>();
+            var impulseDemultiplexer = runtime.AddNode<ImpulseDemultiplexer>();
+            var delay = runtime.AddNode<DelaySecondsFloat>();
+            var final = runtime.AddNode<TestImpulseNode>();
+
+            bool triggered = false;
+
+            asyncCall.Target.Target = impulseDemultiplexer.Operations.AddOperation();
+            
+            impulseDemultiplexer.OnTriggered.Target = delay;
+            
+            delay.Next.Target = final;
+
+            final.OnTriggered = () => { triggered = true; };
+
+            Assert.IsNull(runtime.ValidateImpulseConnections());
+
+            runtime.Rebuild();
+
+            var context = new ExecutionContext();
+
+            runtime.BeginStackFrame(context);
+
+            await asyncCall.Execute(context);
+
+            runtime.EndStackFrame(context);
+
+            Assert.IsTrue(triggered);
+        }
     }
 }

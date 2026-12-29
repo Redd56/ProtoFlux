@@ -201,7 +201,23 @@ namespace ProtoFlux.Core
             }
         }
 
-        public virtual int OperationCount => FixedOperationCount;
+        public virtual int OperationCount
+        {
+            get
+            {
+                var metadata = Metadata;
+
+                if (!metadata.HasDynamicOperations)
+                    return metadata.FixedOperationCount;
+
+                var count = metadata.FixedOperationCount;
+
+                for (int i = 0; i < metadata.DynamicOperationCount; i++)
+                    count += GetOperationList(i).Count;
+
+                return count;
+            }
+        }
 
         public virtual int FixedInputCount => Metadata.FixedInputCount;
         public virtual int FixedOutputCount => Metadata.FixedOutputCount;
@@ -610,13 +626,21 @@ namespace ProtoFlux.Core
         public virtual IOperation GetOperation(int index)
         {
             var metadata = Metadata;
-            var field = metadata.FixedOperations[index].Field;
-            
-            // it's an implicit one
-            if (field == null)
-                return this as IOperation;
 
-            return field.GetValue(this) as IOperation;
+            if (index < metadata.FixedOperationCount)
+            {
+                var field = metadata.FixedOperations[index].Field;
+                
+                // it's an implicit one
+                if (field == null)
+                    return this as IOperation;
+
+                return field.GetValue(this) as IOperation;
+            }
+
+            var list = GetDynamicOperationList(ref index, out _);
+
+            return list.GetOperation(index);
         }
 
         public virtual string GetOperationName(int index)
