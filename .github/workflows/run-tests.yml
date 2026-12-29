@@ -1,0 +1,44 @@
+name: 'Run Tests'
+
+on:
+  push:
+  pull_request_target:
+    types:
+      - opened
+      - reopened
+      - ready_for_review
+      - synchronize
+
+jobs:
+  run-tests:
+    runs-on: ubuntu-latest
+
+    name: 'Run tests'
+
+    permissions:
+      contents: read
+      checks: write
+
+    steps:
+      - name: 'Checkout repository'
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+
+      - name: 'Build Solutions'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.0.1
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: 'Run .NET tests'
+        run: dotnet test --logger trx --results-directory "TestResults"
+
+      - name: 'Parse test results'
+        uses: NasAmin/trx-parser@c720607ac80bcd6124fcb482e96e0bfe159f5b2f # v0.8.1
+        with:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TRX_PATH: 'TestResults/'
+
+      - name: 'Upload results as artifacts'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: 'test-results'
+          path: 'TestResults/*.trx'

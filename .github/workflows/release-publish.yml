@@ -1,4 +1,4 @@
-name: Build & Push via Template
+name: 'Build & Push via Template'
 
 on:
   release:
@@ -6,25 +6,39 @@ on:
 
 jobs:
   nuget-publish:
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        project:
+          - 'ProtoFlux.Core/ProtoFlux.Core.csproj'
+          - 'Weavers/Weavers.csproj'
+
+    name: 'Publish ${{ matrix.project }} on NuGet.org'
 
     permissions:
       contents: read
       packages: write
+      id-token: write
 
     steps:
       - name: 'Checkout repository'
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
 
       - name: 'Build NuGet'
-        uses: Yellow-Dog-Man/composite-actions-templates/.github/actions/dotnet-build@9ecab12bbf1b40d14409bbaa13cb4f2ddb1ceb60 # main
+        uses: Yellow-Dog-Man/composite-actions-templates/.github/actions/dotnet-build@32b83d9c15b83138ee1b9d5f8ee804e65c5eca9c # main
         with:
           dotnet-build-args: '-p:Version=${{ github.ref_name }} -o nupkgs'
           dotnet-project-path: '${{ matrix.project }}'
           dotnet-build-type: 'pack'
 
-      - name: 'Push NuGet'
-        uses: Yellow-Dog-Man/composite-actions-templates/.github/actions/dotnet-build-push-nuget@9ecab12bbf1b40d14409bbaa13cb4f2ddb1ceb60 # main
+      - name: 'Get NuGet token'
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        id: login
         with:
-          dotnet-nuget-auth-token: ${{ secrets.GITHUB_TOKEN }}
-          dotnet-nuget-registry-url: "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
+          user: ${{ secrets.NUGET_PUBLISH_USER }}
+
+      - name: 'Build and push NuGet'
+        uses: Yellow-Dog-Man/composite-actions-templates/.github/actions/dotnet-build-push-nuget@606ac289d701be7b7d90e5ff8647dedf57d6d755 # main
+        with:
+          dotnet-nuget-auth-token: ${{ steps.login.outputs.NUGET_API_KEY }}

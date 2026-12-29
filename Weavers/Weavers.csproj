@@ -2,6 +2,8 @@
 
   <PropertyGroup>
     <TargetFramework>netstandard2.0</TargetFramework>
+
+    <PackageId>YellowDogMan.ProtoFlux.Weavers</PackageId>
   </PropertyGroup>
 
   <ItemGroup>

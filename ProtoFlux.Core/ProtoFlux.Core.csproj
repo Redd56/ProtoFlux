@@ -5,6 +5,8 @@
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <LangVersion>11</LangVersion>
+
+    <PackageId>YellowDogMan.ProtoFlux.Core</PackageId>
   </PropertyGroup>
 
   <ItemGroup>
