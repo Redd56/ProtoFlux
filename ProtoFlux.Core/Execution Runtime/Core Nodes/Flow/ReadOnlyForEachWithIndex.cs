@@ -27,7 +27,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
 
         protected override IOperation Run(ExecutionContext context)
         {
-            var _collection = Collection.Evaluate(context) as IList<TElement>;
+            var _collection = Collection.Evaluate(context) as IReadOnlyList<TElement>;
             var _reverse = Reverse.Evaluate(context);
 
             LoopStart.Execute(context);
