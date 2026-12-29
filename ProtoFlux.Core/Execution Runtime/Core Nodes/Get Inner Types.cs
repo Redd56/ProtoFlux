@@ -5,7 +5,7 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
 {
     [NodeCategory("Utility")]
     [NodeName("Get Inner Types")]
-    public class IsGenericType : ObjectFunctionNode<ExecutionContext, Type[]>
+    public class GetGenericTypes : ObjectFunctionNode<ExecutionContext, Type[]>
     {
         public ObjectArgument<Type> Type;
         
