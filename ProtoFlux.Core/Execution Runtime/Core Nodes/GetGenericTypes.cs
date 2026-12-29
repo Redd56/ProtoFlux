@@ -9,6 +9,6 @@ namespace ProtoFlux.Runtimes.Execution.Nodes
     {
         public ObjectArgument<Type> Type;
         
-        protected override Type[] Compute(ExecutionContext context) => 0.ReadObject<Type>(context).GetGenericArguments();
+        protected override Type[] Compute(ExecutionContext context) => Type.ReadObject(context)?.GetGenericArguments();
     }
 }
